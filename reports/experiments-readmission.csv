@@ -1,7 +1,7 @@
 date,model,ROC-AUC mean,ROC-AUC std,PR-AUC mean,PR-AUC std,F1 mean,F1 std,PR-AUC train,n_features,overfit_gap
-2026-11-14,HistGradientBoosting (tuned),0.673,0.002,0.235,0.004,0.016,0.006,0.315,24,0.081
-2026-11-14,Random Forest (tuned),0.671,0.002,0.227,0.003,0.282,0.003,0.577,24,0.35
-2026-11-14,Logistic Regression (tuned),0.664,0.002,0.217,0.005,0.036,0.012,0.223,24,0.006
-2026-11-14,Logistic Regression (selected),0.665,0.003,0.216,0.005,0.274,0.004,,24,
-2026-11-14,Logistic Regression (all features),0.664,0.002,0.216,0.005,0.272,0.003,,45,
-2026-11-14,Dummy,0.5,0.0,0.113,0.0,0.0,0.0,,45,
+2026-11-17,HistGradientBoosting (tuned),0.673,0.002,0.235,0.004,0.016,0.006,0.315,24,0.081
+2026-11-17,Random Forest (tuned),0.671,0.002,0.227,0.003,0.282,0.003,0.577,24,0.35
+2026-11-17,Logistic Regression (tuned),0.664,0.002,0.217,0.005,0.036,0.012,0.223,24,0.006
+2026-11-17,Logistic Regression (selected),0.665,0.003,0.216,0.005,0.274,0.004,,24,
+2026-11-17,Logistic Regression (all features),0.664,0.002,0.216,0.005,0.272,0.003,,45,
+2026-11-17,Dummy,0.5,0.0,0.113,0.0,0.0,0.0,,45,
