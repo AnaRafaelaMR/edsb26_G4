@@ -1,6 +1,7 @@
 # Diabetes hospital readmission
 
-**EDSB 2026 · Group 4:** Joana Alves (n.º ...), ... (n.º ...), ... (n.º ...)
+**EDSB 2026 · TP1 · Group 4:** Ana Beatriz Fialho (20251631), Ana Rafaela Ribeiro (20250298),
+Joana Alves (20251641), Joana Silva (20251109)
 
 A model that estimates, at discharge, the risk that a diabetic patient is
 readmitted within 30 days, so the Director of Care Quality can prioritise limited
