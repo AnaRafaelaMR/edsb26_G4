@@ -1,3 +1,5 @@
+import inspect
+
 import gradio as gr
 import joblib
 import pandas as pd
@@ -10,6 +12,33 @@ model = joblib.load("model.joblib")
 # about the top 10% of patients are HIGH and the next 20% are MEDIUM.
 HIGH = 0.19
 MEDIUM = 0.12
+
+# Colours of the project charts (teal), from light to dark.
+TEAL = gr.themes.Color(
+    c50="#EEF7F5",
+    c100="#D5EDE8",
+    c200="#B5DFD6",
+    c300="#8FCFC1",
+    c400="#6CC0AE",
+    c500="#52AE9B",
+    c600="#45978A",
+    c700="#3A7F73",
+    c800="#2F675E",
+    c900="#24504A",
+    c950="#1A3A35",
+)
+THEME = gr.themes.Soft(
+    primary_hue=TEAL,
+    secondary_hue=TEAL,
+    neutral_hue="slate",
+    font=[
+        gr.themes.Font(name)
+        for name in ["Segoe UI", "Helvetica", "Arial", "sans-serif"]
+    ],
+)
+
+# Share of encounters readmitted within 30 days in the data.
+AVERAGE_RISK = 0.113
 
 # Options of the longer lists, taken from the training data (most common first).
 PAYER_CODES = [
@@ -130,6 +159,54 @@ DIAG_GROUPS = [
 ]
 
 
+DESCRIPTION = """
+<h1 style="color:#52AE9B; margin-bottom:0;">Diabetes Hospital Readmission</h1>
+<h3 style="color:#5DD3BE; font-style:italic; font-weight:normal; margin-top:4px;">
+Predicting 30-Day Readmission Risk to Support Clinical Decision-Making</h3>
+ 
+**Academic prototype, not for clinical use.**
+ 
+Estimates, at discharge, the risk that a diabetic patient is readmitted to hospital within 30 days,
+so the care team can decide who to contact first.
+ 
+**How to use**
+1. Fill in the patient's information. All fields are filled in by default with the values of a typical
+   patient (the median for numbers and the most common value for categories), so you only need to change
+   what is different for your patient.
+2. Click **Submit**.
+3. Read the estimated risk and the follow-up priority on the right.
+"""
+
+ARTICLE = """
+### How to read the results
+ 
+**Estimated risk:** the probability that the patient is readmitted within 30 days.
+On average, 11.3% of patients are readmitted within 30 days.
+ 
+**Follow-up priority:** depends on how many patients the team can contact.
+ 
+| Priority | Risk | Meaning |
+|---|---|---|
+| HIGH | 19% or more | Among the ~10% of patients with the highest risk. Contact first. |
+| MEDIUM | 12% to 19% | Among the ~30% of patients with the highest risk. Contact if there is capacity. |
+| LOW | Below 12% | Standard discharge. |
+ 
+On new patients, the HIGH group captured about 26% of all early readmissions, and HIGH and MEDIUM
+together about 52%. About 1 in 4 HIGH patients was readmitted within 30 days.
+ 
+**Important:** this tool supports, but does not replace, clinical judgement. A LOW priority does not
+mean that the patient will not be readmitted.
+ 
+### About the model
+ 
+- **Data:** public dataset of diabetic patient encounters from US hospitals, 1999 to 2008
+  ([UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008)).
+- **Model:** Histogram-based Gradient Boosting, using the 24 features asked above.
+- **Performance on new patients:** PR-AUC of 0.230 (a random guess gives about 0.113) and ROC-AUC of 0.675.
+- **Full details:** data preparation, model choice and limitations are in the project repository: GITHUB_LINK
+"""
+
+
 # ZeroGPU Spaces must have at least one function marked @spaces.GPU.
 @spaces.GPU
 def predict(
@@ -192,64 +269,192 @@ def predict(
     p = model.predict_proba(patient)[0, 1]
 
     if p >= HIGH:
-        priority = "HIGH: follow up first (top 10% of risk)"
+        priority = (
+            "HIGH: contact first after discharge.\n"
+            "This patient is among the ~10% of patients with the highest risk."
+        )
     elif p >= MEDIUM:
-        priority = "MEDIUM: follow up if there is capacity (top 30% of risk)"
+        priority = (
+            "MEDIUM: contact if there is capacity after the HIGH patients.\n"
+            "This patient is among the ~30% of patients with the highest risk."
+        )
     else:
-        priority = "LOW: standard discharge"
+        priority = (
+            "LOW: standard discharge, no extra follow-up needed.\n"
+            "This patient is outside the ~30% of patients with the highest risk."
+        )
+
+    comparison = "above" if p > AVERAGE_RISK else "below"
+    priority += (
+        f"\nEstimated risk of {p:.0%}, {comparison} the average of {AVERAGE_RISK:.1%}."
+    )
     return {"Readmitted within 30 days": p, "Not readmitted": 1 - p}, priority
 
 
 demo = gr.Interface(
     fn=predict,
     inputs=[
-        gr.Slider(1, 14, value=4, step=1, label="Days in hospital"),
-        gr.Slider(1, 132, value=44, step=1, label="Number of lab procedures"),
-        gr.Slider(0, 6, value=1, step=1, label="Number of procedures"),
-        gr.Slider(1, 81, value=15, step=1, label="Number of medications"),
-        gr.Slider(0, 42, value=0, step=1, label="Outpatient visits (previous year)"),
-        gr.Slider(0, 42, value=0, step=1, label="Emergency visits (previous year)"),
-        gr.Slider(0, 21, value=0, step=1, label="Inpatient stays (previous year)"),
-        gr.Slider(1, 16, value=8, step=1, label="Number of diagnoses"),
-        gr.Slider(5, 95, value=65, step=10, label="Age (middle of the 10-year band)"),
+        gr.Slider(
+            1,
+            14,
+            value=4,
+            step=1,
+            label="Days in hospital",
+            info="Days between admission and discharge",
+        ),
+        gr.Slider(
+            1,
+            132,
+            value=44,
+            step=1,
+            label="Number of lab procedures",
+            info="Lab tests done during this stay",
+        ),
+        gr.Slider(
+            0,
+            6,
+            value=1,
+            step=1,
+            label="Number of procedures",
+            info="Procedures other than lab tests during this stay",
+        ),
+        gr.Slider(
+            1,
+            81,
+            value=15,
+            step=1,
+            label="Number of medications",
+            info="Different medications given during this stay",
+        ),
+        gr.Slider(
+            0,
+            42,
+            value=0,
+            step=1,
+            label="Outpatient visits (previous year)",
+            info="Outpatient visits in the 12 months before this stay",
+        ),
+        gr.Slider(
+            0,
+            42,
+            value=0,
+            step=1,
+            label="Emergency visits (previous year)",
+            info="Emergency room visits in the 12 months before this stay",
+        ),
+        gr.Slider(
+            0,
+            21,
+            value=0,
+            step=1,
+            label="Inpatient stays (previous year)",
+            info="Hospital admissions in the 12 months before this stay",
+        ),
+        gr.Slider(
+            1,
+            16,
+            value=8,
+            step=1,
+            label="Number of diagnoses",
+            info="Diagnoses recorded for this stay",
+        ),
+        gr.Slider(
+            5,
+            95,
+            value=65,
+            step=10,
+            label="Age (middle of the 10-year band)",
+            info="For example, 65 means 60 to 70 years old",
+        ),
         gr.Dropdown(
             ["Caucasian", "AfricanAmerican", "Unknown", "Hispanic", "Other", "Asian"],
             value="Caucasian",
             label="Race",
+            info="As recorded in the patient file",
         ),
-        gr.Dropdown(PAYER_CODES, value="Unknown", label="Payer code"),
-        gr.Dropdown(SPECIALTIES, value="Unknown", label="Medical specialty"),
+        gr.Dropdown(
+            PAYER_CODES,
+            value="Unknown",
+            label="Payer code",
+            info="Who pays for the stay, e.g. MC = Medicare, MD = Medicaid, SP = self-pay",
+        ),
+        gr.Dropdown(
+            SPECIALTIES,
+            value="Unknown",
+            label="Medical specialty",
+            info="Specialty of the admitting physician",
+        ),
         gr.Dropdown(
             ["Not Measured", "Norm", ">200", ">300"],
             value="Not Measured",
             label="Max glucose serum",
+            info="Highest blood glucose test result during the stay",
         ),
         gr.Dropdown(
             ["Not Measured", ">8", "Norm", ">7"],
             value="Not Measured",
             label="A1C result",
+            info="HbA1c test: >8 means above 8%, >7 between 7% and 8%, Norm below 7%",
         ),
-        gr.Dropdown(["No", "Steady", "Up", "Down"], value="No", label="Metformin"),
-        gr.Dropdown(["No", "Steady", "Down", "Up"], value="No", label="Insulin"),
-        gr.Dropdown(["Yes", "No"], value="Yes", label="Diabetes medication"),
+        gr.Dropdown(
+            ["No", "Steady", "Up", "Down"],
+            value="No",
+            label="Metformin",
+            info="Prescribed? If so, was the dose kept (Steady), increased (Up) or decreased (Down)",
+        ),
+        gr.Dropdown(
+            ["No", "Steady", "Down", "Up"],
+            value="No",
+            label="Insulin",
+            info="Prescribed? If so, was the dose kept (Steady), increased (Up) or decreased (Down)",
+        ),
+        gr.Dropdown(
+            ["Yes", "No"],
+            value="Yes",
+            label="Diabetes medication",
+            info="Was any diabetes medication prescribed",
+        ),
         gr.Dropdown(
             ["Emergency", "Elective", "Urgent", "Unknown", "Trauma Center", "Newborn"],
             value="Emergency",
             label="Admission type",
+            info="How the patient was admitted",
         ),
         gr.Dropdown(
-            DISCHARGES, value="Discharged to home", label="Discharge disposition"
+            DISCHARGES,
+            value="Discharged to home",
+            label="Discharge disposition",
+            info="Where the patient goes after discharge",
         ),
         gr.Dropdown(
-            ADMISSION_SOURCES, value="Emergency Room", label="Admission source"
+            ADMISSION_SOURCES,
+            value="Emergency Room",
+            label="Admission source",
+            info="Where the patient came from",
         ),
-        gr.Dropdown(DIAG_GROUPS, value="Circulatory", label="Primary diagnosis"),
-        gr.Dropdown(DIAG_GROUPS, value="Circulatory", label="Secondary diagnosis"),
-        gr.Dropdown(DIAG_GROUPS, value="Circulatory", label="Additional diagnosis"),
+        gr.Dropdown(
+            DIAG_GROUPS,
+            value="Circulatory",
+            label="Primary diagnosis",
+            info="Group of the main diagnosis of this stay",
+        ),
+        gr.Dropdown(
+            DIAG_GROUPS,
+            value="Circulatory",
+            label="Secondary diagnosis",
+            info="Group of the second diagnosis",
+        ),
+        gr.Dropdown(
+            DIAG_GROUPS,
+            value="Circulatory",
+            label="Additional diagnosis",
+            info="Group of the third diagnosis",
+        ),
     ],
     outputs=[
-        gr.Label(label="Risk of readmission within 30 days"),
-        gr.Textbox(label="Follow-up priority"),
+        # show_heading=False hides the big headline (the most likely class), keeping only the bars.
+        gr.Label(label="Risk of readmission within 30 days", show_heading=False),
+        gr.Textbox(label="Follow-up priority", lines=3),
     ],
     examples=[
         # A typical patient (the default values)
@@ -305,9 +510,18 @@ demo = gr.Interface(
             "Circulatory",
         ],
     ],
-    title="Diabetes Readmission Risk",
-    description="Estimates, at discharge, the risk that a diabetic patient is readmitted within "
-    "30 days, to help prioritise follow-up. HIGH means risk of at least 19%, MEDIUM at least 12%. ",
+    description=DESCRIPTION,
+    article=ARTICLE,
     flagging_mode="never",
+    # Older Gradio versions take the theme here, newer ones in launch() below.
+    **(
+        {"theme": THEME}
+        if "theme" in inspect.signature(gr.Interface).parameters
+        else {}
+    ),
 )
-demo.launch()
+
+if "theme" in inspect.signature(demo.launch).parameters:
+    demo.launch(theme=THEME)
+else:
+    demo.launch()
