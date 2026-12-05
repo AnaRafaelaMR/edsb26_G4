@@ -18,7 +18,7 @@ The selected model, HistGradientBoosting, is integrated into a Gradio-based clin
  
 [Access the Clinical Decision Support Tool](https://huggingface.co/spaces/joanaalves2000/edsb26_G4)
  
-[Access GitHub EDSB26_G4] (https://github.com/AnaRafaelaMR/edsb26_G4)
+[Access GitHub EDSB26_G4](https://github.com/AnaRafaelaMR/edsb26_G4)
  
 ## **2. Project Methodology**
  
@@ -133,7 +133,7 @@ The Gradio application can also be executed locally using the serialised model p
  
 Windows:
  
-**The app:** run the app from the `space` folder and open
+**The app:** run the app from the *space* folder and open
 http://127.0.0.1:7860 in your browser.
 
 Windows:
