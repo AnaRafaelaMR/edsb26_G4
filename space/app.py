@@ -1,12 +1,12 @@
 import inspect
-
+from pathlib import Path
 import gradio as gr
 import joblib
 import pandas as pd
 import spaces
 
 # The pipeline saved from the notebook: data preparation + HistGradientBoosting.
-model = joblib.load("model.joblib")
+model = joblib.load(Path(__file__).parent / "model.joblib")
 
 # Thresholds chosen in the notebook from the follow-up capacity:
 # about the top 10% of patients are HIGH and the next 20% are MEDIUM.

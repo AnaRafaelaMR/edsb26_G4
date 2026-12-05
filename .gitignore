@@ -217,3 +217,11 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .DS_Store
+
+# Gradio (for app local running)
+.gradio/
+flagged/
+
+# Windows
+Thumbs.db
+desktop.ini
