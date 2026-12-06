@@ -16,7 +16,7 @@ The main objective is to support the Director of Care Quality in prioritising po
  
 The selected model, HistGradientBoosting, is integrated into a Gradio-based clinical decision-support application hosted on Hugging Face Spaces.
  
-[Access the Clinical Decision Support Tool](https://huggingface.co/spaces/joanaalves2000/edsb26_G4)
+[Access the Clinical Decision Support Tool](https://joanaalves2000-edsb26-g4.hf.space/)
  
 [Access GitHub EDSB26_G4](https://github.com/AnaRafaelaMR/edsb26_G4)
  
@@ -41,7 +41,7 @@ The modelling strategy includes patient-level data partitioning, 5-fold Stratifi
 | EDSB26_4.ipynb | Complete Data Science workflow, including data preparation, exploratory analysis, feature selection, model development, evaluation and deployment preparation. |
 | data/diabetic_data.csv | Original dataset containing 101,766 hospital encounters from 71,518 unique patients with diabetes. |
 | data/IDS_mapping.csv | Reference mappings for admission type, discharge disposition and admission source codes. |
-| reports/data_profile.html | Automated exploratory data profiling report generated using ydata-profiling (Section 2.2). |
+| reports/data_profile.html | Automated exploratory data profiling report generated using ydata-profiling (Section 2.3). |
 | reports/experiments-readmission.csv | Experiment log containing the performance results of the evaluated models (Section 4.7). |
 | models/model.joblib | Serialised final pipeline, including preprocessing transformations and the selected predictive model (Section 6.1). |
 | space/app.py | Gradio application responsible for risk prediction and follow-up priority classification. |
@@ -129,28 +129,23 @@ The complete execution takes approximately one hour, depending on the available 
  
 ### **6.4. Run the Application Locally**
  
-The Gradio application can also be executed locally using the serialised model pipeline.
- 
-Windows:
- 
-**The app:** run the app from the *space* folder and open
-http://127.0.0.1:7860 in your browser.
+The Gradio application can also be run locally from the `space` folder, using the serialised model pipeline.
 
 Windows:
 
-```
+```bash
 cd space
 ..\.venv\Scripts\python app.py
 ```
 
 macOS or Linux:
 
-```
+```bash
 cd space
 ../.venv/bin/python app.py
 ```
  
-Once the application is running, access it through:
+Once the application is running, open:
  
 [Local Gradio Application](http://127.0.0.1:7860)
  
@@ -169,7 +164,7 @@ The application allows users to:
  
 Hugging Face Spaces manages dependency installation and application execution using the files provided in the space directory.
  
-[Launch the Clinical Decision Support Tool](https://huggingface.co/spaces/joanaalves2000/edsb26_G4)
+[Launch the Clinical Decision Support Tool](https://joanaalves2000-edsb26-g4.hf.space/)
  
 ## **8. Intended Use**
  
@@ -200,6 +195,5 @@ A controlled three-month pilot is recommended following successful local validat
 The dataset is publicly available through the UCI Machine Learning Repository.
  
 [Diabetes 130-US Hospitals for Years 1999–2008](https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008)
-Edsb26 G4 - a Hugging Face Space by joanaalves2000
-This app lets you enter a diabetic patient’s hospital stay details and recent medical history. It returns the chance the patient will be readmitted within 30 days and suggests a follow‑up priority ...
+
  
