@@ -41,7 +41,7 @@ The modelling strategy includes patient-level data partitioning, 5-fold Stratifi
 | EDSB26_4.ipynb | Complete Data Science workflow, including data preparation, exploratory analysis, feature selection, model development, evaluation and deployment preparation. |
 | data/diabetic_data.csv | Original dataset containing 101,766 hospital encounters from 71,518 unique patients with diabetes. |
 | data/IDS_mapping.csv | Reference mappings for admission type, discharge disposition and admission source codes. |
-| reports/data_profile.html | Automated exploratory data profiling report generated using ydata-profiling (Section 2.3). |
+| reports/data_profile.html | Automated exploratory data profiling report generated using ydata-profiling (Section 2.3). Not included in the submission; it is created when the notebook runs.|
 | reports/experiments-readmission.csv | Experiment log containing the performance results of the evaluated models (Section 4.7). |
 | models/model.joblib | Serialised final pipeline, including preprocessing transformations and the selected predictive model (Section 6.1). |
 | space/app.py | Gradio application responsible for risk prediction and follow-up priority classification. |
